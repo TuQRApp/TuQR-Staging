@@ -457,11 +457,13 @@
         <label for="banco">Banco</label>
         <select id="banco">
           <option value="">— Selecciona —</option>
-          <option>Banco de Chile</option><option>Banco BICE</option><option>Banco Consorcio</option>
-          <option>Banco BCI</option><option>Banco Estado</option><option>Banco Falabella</option>
+          <option>Banco Chile / Edwards</option><option>Banco BICE</option><option>Banco Consorcio</option>
+          <option>BCI / Mach</option><option>Banco Estado</option><option>Banco Falabella</option>
           <option>Banco Internacional</option><option>Banco Itaú</option><option>Banco Ripley</option>
           <option>Banco Santander</option><option>Banco Security</option><option>Scotiabank</option>
-          <option>Tapp Caja Los Andes</option><option>Banco Tenpo</option><option>Mercado Pago</option>
+          <option>Tapp Caja Los Andes</option><option>Tenpo Prepago</option><option>Mercado Pago</option>
+          <option>Dale Coopeuch</option><option>Prepago Tricot</option><option>Prepago Copec Pay</option>
+          <option>Metromuv</option>
         </select>
       </div>
       <div>
@@ -470,6 +472,7 @@
           <option value="">— Selecciona —</option>
           <option value="Cuenta Corriente">Corriente</option>
           <option value="Cuenta Vista">Vista</option>
+          <option value="Cuenta RUT" style="display:none">Cuenta RUT</option>
         </select>
       </div>
     </div>
@@ -489,7 +492,7 @@
     <div class="consent-wrap">
       <input type="checkbox" id="consentCheck" aria-required="true"/>
       <label class="consent-text" for="consentCheck">
-        Al hacer clic en "Crear", declaro haber leído y aceptado la
+        Al hacer clic en "Siguiente", declaro haber leído y aceptado la
         <a href="#" id="linkPrivacidad">Política de Privacidad</a>
         y autorizo el tratamiento de mis datos personales.
       </label>
@@ -842,6 +845,16 @@
       document.getElementById('msgQRError').style.display='flex';
     }
   }
+
+  // ── Cuenta RUT solo para Banco Estado ────────────────────────────────────
+  document.getElementById('banco').addEventListener('change', function(){
+    const esBE = this.value === 'Banco Estado';
+    const opt  = document.getElementById('tipoCuenta').querySelector('option[value="Cuenta RUT"]');
+    if(!opt) return;
+    opt.style.display = esBE ? '' : 'none';
+    if(!esBE && document.getElementById('tipoCuenta').value === 'Cuenta RUT')
+      document.getElementById('tipoCuenta').value = '';
+  });
 
   // ── Navegación ────────────────────────────────────────────────────────────
   document.getElementById('btnIrCrear').addEventListener('click',()=>{
