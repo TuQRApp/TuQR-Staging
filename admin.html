@@ -315,7 +315,6 @@
 </style>
 </head>
 <body>
-<div style="background:#cc0000;color:#fff;text-align:center;padding:10px 0;font-family:'Poppins',sans-serif;font-weight:700;font-size:14px;letter-spacing:1px;position:sticky;top:0;z-index:9999;">ENTORNO DE DESARROLLO</div>
 
 <div class="drawer-overlay" id="drawerOverlay"></div>
 
@@ -566,7 +565,7 @@
     <div class="compartir-separador">o</div>
     <div class="compartir-seccion-label">Copia y envía el link a tu amigo</div>
     <div class="compartir-link-wrap">
-      <input class="compartir-link-input" id="compartirLinkInput" readonly value="https://tuqrapp.github.io/TuQR-Staging/welcome.html"/>
+      <input class="compartir-link-input" id="compartirLinkInput" readonly value="https://tuqr.io/welcome.html"/>
       <button class="compartir-copy-btn" id="compartirCopyBtn">Copiar</button>
     </div>
     <div class="compartir-copy-ok" id="compartirCopyOk">✓ Link copiado</div>
@@ -650,15 +649,14 @@
 
 <script>
   // ── Redirección: QRs impresos con URL de GitHub Pages ────────────────────
-  // DESARROLLO - redireccion desactivada
-  // if(location.hostname !== 'tuqr.io'){
-  //     window.location.replace('https://tuqr.io' + location.pathname + location.search);
-  // }
+  if(location.hostname !== 'tuqr.io'){
+      window.location.replace('https://tuqr.io' + location.pathname + location.search);
+  }
 
   emailjs.init('yejdBOXVs6y3d8piR');
 
   const WORKER_URL    = 'https://tuqr-worker-dev.nestragues.workers.dev/';
-  const BASE_URL      = 'https://tuqrapp.github.io/TuQR-Staging/';
+  const BASE_URL      = 'https://tuqr.io/';
   const DATA_URL      = BASE_URL + 'data.json';
   const STORAGE_KEY   = 'tuqr_id';
   const POLL_INTERVAL = 5000;
@@ -1145,7 +1143,7 @@
       compartirQRHecho=true;
       const container=document.getElementById('compartirQRContainer');
       container.innerHTML='';
-      new QRCode(container,{text:'https://tuqrapp.github.io/TuQR-Staging/welcome.html',width:208,height:208,correctLevel:QRCode.CorrectLevel.M});
+      new QRCode(container,{text:'https://tuqr.io/welcome.html',width:208,height:208,correctLevel:QRCode.CorrectLevel.M});
     }
   }
   function copyTextSimple(t){
