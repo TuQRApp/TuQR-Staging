@@ -350,7 +350,7 @@
 
   <!-- Bienvenido a TuQR -->
   <div id="screenOpciones" class="card" style="display:none">
-    <h1>Bienvenido a TuQR -dev</h1>
+    <h1>Bienvenido a TuQR</h1>
     <p class="sub">¿Qué quieres hacer?</p>
     <div class="opciones">
       <button class="btn-opcion primary" id="btnIrCrear">
@@ -414,7 +414,7 @@
   <!-- Escanear QR físico -->
   <div id="screenEscanear" class="card" style="display:none">
     <h1>Escanea el QR</h1>
-    <p class="sub">Apunta la cámara al QR impreso que vas a asignar a este usuario.</p>
+    <p class="sub">Escanea el QR que te entregamos y vas a mostrar a tus clientes. Se activa en menos de 2 minutos.</p>
     <div class="scan-box">
       <video id="scanVideo" autoplay muted playsinline></video>
       <div class="scan-frame"></div>
@@ -496,7 +496,7 @@
     </div>
     <div class="consent-err" id="err-consent">Debes aceptar la Política de Privacidad para continuar.</div>
 
-    <button class="cta" id="save">Crear</button>
+    <button class="cta" id="save">Siguiente →</button>
     <div id="msg-err"></div>
     <button class="link-back" id="backFromCrear">← Volver</button>
     <div class="help">Los datos se guardan vía Cloudflare Worker.</div>
@@ -792,10 +792,8 @@
       btn.textContent = 'Usar este QR →'; btn.disabled = false;
       return;
     }
-    btn.textContent = 'Usar este QR →'; btn.disabled = false;
-    document.getElementById('consentCheck').checked = false;
-    document.getElementById('err-consent').classList.remove('show');
-    mostrarPantalla('screenCrear');
+    btn.textContent = 'Creando…'; btn.disabled = true;
+    await guardarUsuario(btn);
   });
 
   // ── Notas: contador de caracteres ─────────────────────────────────────────
@@ -848,15 +846,15 @@
   // ── Navegación ────────────────────────────────────────────────────────────
   document.getElementById('btnIrCrear').addEventListener('click',()=>{
     scannedQRId = null;
-    document.getElementById('scanOk').style.display = 'none';
-    document.getElementById('scanErr').style.display = 'none';
-    document.getElementById('btnUsarQR').style.display = 'none';
-    mostrarPantalla('screenEscanear');
-    iniciarCamara();
+    mostrarPantalla('screenCrear');
   });
   document.getElementById('backFromEscanear').addEventListener('click',()=>{
     detenerCamara();
-    mostrarPantalla('screenOpciones');
+    scannedQRId = null;
+    document.getElementById('scanOk').style.display = 'none';
+    document.getElementById('scanErr').style.display = 'none';
+    document.getElementById('btnUsarQR').style.display = 'none';
+    mostrarPantalla('screenCrear');
   });
   document.getElementById('btnIrActivar').addEventListener('click',()=>{ mostrarPantalla('screenActivar'); });
   document.getElementById('backFromActivar').addEventListener('click',()=>{ mostrarPantalla('screenOpciones'); });
@@ -961,8 +959,8 @@
       }
     });
 
-  // ── Guardar usuario ───────────────────────────────────────────────────────
-  document.getElementById('save').addEventListener('click',async()=>{
+  // ── Siguiente: validar formulario y pasar a escanear ─────────────────────
+  document.getElementById('save').addEventListener('click',()=>{
     const msgErr=document.getElementById('msg-err');
     msgErr.innerHTML='';
 
@@ -981,7 +979,6 @@
     const banco        = clean(val('banco'));
     const tipoCuenta   = clean(val('tipoCuenta'));
     const numeroCuenta = clean(val('numeroCuenta'));
-    const notas        = clean(val('notas'));   // ← campo libre, opcional
 
     if(!nombre||!rut||!banco||!tipoCuenta||!numeroCuenta){
       msgErr.innerHTML='<div class="err">Faltan campos obligatorios.</div>'; return;
@@ -991,30 +988,58 @@
     if(!validarEmail(correo)){ msgErr.innerHTML='<div class="err">Ingresa un correo válido.</div>'; correoInput.focus(); return; }
     if(!/^\d+$/.test(numeroCuenta)){ msgErr.innerHTML='<div class="err">El número de cuenta debe ser solo dígitos.</div>'; cuentaInput.focus(); return; }
 
-    if(!scannedQRId){
-      msgErr.innerHTML='<div class="err">No hay QR escaneado. Vuelve atrás y escanea un QR.</div>'; return;
-    }
-    const autoId  = scannedQRId;
-    const rutNorm = normalizarRut(rut);
+    scannedQRId = null;
+    document.getElementById('scanOk').style.display = 'none';
+    document.getElementById('scanErr').style.display = 'none';
+    document.getElementById('btnUsarQR').style.display = 'none';
+    mostrarPantalla('screenEscanear');
+    iniciarCamara();
+  });
+
+  // ── Crear usuario (llamado desde btnUsarQR tras escanear) ─────────────────
+  async function guardarUsuario(btn){
+    const errEl = document.getElementById('scanErr');
+    errEl.style.display = 'none';
+
+    const nombre       = clean(val('nombre'));
+    const rut          = clean(val('rut'));
+    const telefono     = val('telefono').replace(/\D/g,'');
+    const correo       = clean(val('correo'));
+    const banco        = clean(val('banco'));
+    const tipoCuenta   = clean(val('tipoCuenta'));
+    const numeroCuenta = clean(val('numeroCuenta'));
+    const notas        = clean(val('notas'));
+    const autoId       = scannedQRId;
+    const rutNorm      = normalizarRut(rut);
 
     let all = {};
     try{
       const chk=await fetch(DATA_URL+'?ts='+Date.now(),{cache:'no-store'});
       all=await chk.json();
     }catch(e){
-      msgErr.innerHTML='<div class="err">No se pudo verificar disponibilidad. Intenta de nuevo.</div>'; return;
+      errEl.textContent='No se pudo verificar disponibilidad. Intenta de nuevo.';
+      errEl.style.display='block';
+      btn.textContent='Usar este QR →'; btn.disabled=false;
+      return;
     }
 
     const rutExiste = Object.values(all).some(d => normalizarRut(d.rut||'') === rutNorm);
     if(rutExiste){
-      msgErr.innerHTML=`<div class="warn">⚠️ Ya existe un usuario con ese RUT.<br>
-        Si es tu cuenta, <a id="linkIrInicio">ve a Inicio e Ingresa</a> con tu RUT y teléfono.</div>`;
-      document.getElementById('linkIrInicio').addEventListener('click',()=>{ msgErr.innerHTML=''; mostrarPantalla('screenOpciones'); });
+      errEl.textContent='⚠️ Ya existe un usuario con ese RUT. Ve a Inicio e Ingresa con tu RUT y teléfono.';
+      errEl.style.display='block';
+      btn.textContent='Usar este QR →'; btn.disabled=false;
       return;
     }
 
     if(all[autoId]){
-      msgErr.innerHTML='<div class="err">Este QR ya está asignado. Vuelve atrás y escanea otro.</div>'; return;
+      errEl.textContent='✗ Este QR ya está asignado. Escanea otro.';
+      errEl.style.display='block';
+      scannedQRId=null;
+      document.getElementById('scanOk').style.display='none';
+      document.getElementById('btnUsarQR').style.display='none';
+      btn.textContent='Usar este QR →'; btn.disabled=false;
+      iniciarCamara();
+      return;
     }
 
     const consentRecord = {
@@ -1030,7 +1055,6 @@
       legal_basis:    "consent"
     };
 
-    // El timestamp definitivo (created_at) lo genera el worker en el servidor
     const payload = {
       id: autoId,
       nombre,
@@ -1040,7 +1064,7 @@
       numeroCuenta,
       correo,
       telefono,
-      notas,          // ← campo libre, puede estar vacío
+      notas,
       consent: consentRecord
     };
 
@@ -1050,12 +1074,19 @@
       try{ data=JSON.parse(txt); }catch{}
       if(!res.ok||!data.ok){
         const detail=data.error?('\nDetalle: '+data.error):('\nHTTP '+res.status+'\n'+txt);
-        msgErr.innerHTML='<div class="err">Error guardando.'+detail+'</div>'; return;
+        errEl.textContent='Error guardando.'+detail;
+        errEl.style.display='block';
+        btn.textContent='Usar este QR →'; btn.disabled=false;
+        return;
       }
       localStorage.setItem(STORAGE_KEY,autoId);
       window.location.replace('./app.html');
-    }catch(e){ msgErr.innerHTML='<div class="err">Fallo de red: '+e+'</div>'; }
-  });
+    }catch(e){
+      errEl.textContent='Fallo de red: '+e;
+      errEl.style.display='block';
+      btn.textContent='Usar este QR →'; btn.disabled=false;
+    }
+  }
 
   document.getElementById('btnIrApp').addEventListener('click',()=>{ window.location.replace('./app.html'); });
   document.getElementById('btnReintentar').addEventListener('click',()=>{
