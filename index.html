@@ -187,7 +187,7 @@ function buildText(d){
     `Tipo de cuenta: ${tipo}`,
     `N° de cuenta: ${numero}`
   ];
-  if(correo) lines.push(`Correo: ${correo}`);
+  if(correo) lines.push(`Email: ${correo}`);
 
   return {
     textPlain : lines.join('\n'),
@@ -268,6 +268,8 @@ async function copiarDatos(){
   if(ok){
     showCopied();
     try{ gtag('event','copy_click',{ merchant_id: id, source: 'pre_tap' }); }catch(_){}
+  } else {
+    alert('Mantén presionado el texto y elige "Copiar".');
   }
 }
 async function init(){

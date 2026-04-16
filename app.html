@@ -304,11 +304,13 @@
           <label class="r-label">Banco</label>
           <select class="r-select" id="newBanco">
             <option value="">— Selecciona —</option>
-            <option>Banco de Chile</option><option>Banco BICE</option><option>Banco Consorcio</option>
-            <option>Banco BCI</option><option>Banco Estado</option><option>Banco Falabella</option>
+            <option>Banco de Chile / Edwards</option><option>Banco BICE</option><option>Banco Consorcio</option>
+            <option>BCI / MACH</option><option>Banco Estado</option><option>Banco Falabella</option>
             <option>Banco Internacional</option><option>Banco Itaú</option><option>Banco Ripley</option>
             <option>Banco Santander</option><option>Banco Security</option><option>Scotiabank</option>
-            <option>Tapp Caja Los Andes</option><option>Banco Tenpo</option><option>Mercado Pago</option>
+            <option>Tapp Caja Los Andes</option><option>Tenpo Prepago</option><option>Mercado Pago</option>
+            <option>Coopeuch</option><option>Copec Pay</option><option>Banco del Desarrollo</option>
+            <option>Prepago La Polar</option><option>Prepago Tricot</option>
           </select>
         </div>
         <div>
@@ -317,6 +319,7 @@
             <option value="">— Selecciona —</option>
             <option value="Cuenta Corriente">Corriente</option>
             <option value="Cuenta Vista">Vista</option>
+            <option value="Cuenta RUT" style="display:none">Cuenta RUT</option>
           </select>
         </div>
       </div>
@@ -400,17 +403,20 @@
     <label for="editCuentaBanco">Banco</label>
     <select id="editCuentaBanco">
       <option value="">— Selecciona —</option>
-      <option>Banco de Chile</option><option>Banco BICE</option><option>Banco Consorcio</option>
-      <option>Banco BCI</option><option>Banco Estado</option><option>Banco Falabella</option>
+      <option>Banco de Chile / Edwards</option><option>Banco BICE</option><option>Banco Consorcio</option>
+      <option>BCI / MACH</option><option>Banco Estado</option><option>Banco Falabella</option>
       <option>Banco Internacional</option><option>Banco Itaú</option><option>Banco Ripley</option>
       <option>Banco Santander</option><option>Banco Security</option><option>Scotiabank</option>
-      <option>Tapp Caja Los Andes</option><option>Banco Tenpo</option><option>Mercado Pago</option>
+      <option>Tapp Caja Los Andes</option><option>Tenpo Prepago</option><option>Mercado Pago</option>
+      <option>Coopeuch</option><option>Copec Pay</option><option>Banco del Desarrollo</option>
+      <option>Prepago La Polar</option><option>Prepago Tricot</option>
     </select>
     <label for="editCuentaTipo">Tipo de cuenta</label>
     <select id="editCuentaTipo">
       <option value="">— Selecciona —</option>
       <option value="Cuenta Corriente">Corriente</option>
       <option value="Cuenta Vista">Vista</option>
+      <option value="Cuenta RUT" style="display:none">Cuenta RUT</option>
     </select>
     <label for="editCuentaNumero">N° de cuenta</label>
     <input id="editCuentaNumero" placeholder="Solo números" inputmode="numeric"/>
@@ -445,7 +451,7 @@
     <div class="compartir-separador">o</div>
     <div class="compartir-seccion-label">Copia y envía el link a tu amigo</div>
     <div class="compartir-link-wrap">
-      <input class="compartir-link-input" id="compartirLinkInput" readonly value="https://tuqrapp.github.io/tuqr.github.io/welcome.html"/>
+      <input class="compartir-link-input" id="compartirLinkInput" readonly value="https://tuqrapp.github.io/TuQR-Staging/welcome.html"/>
       <button class="compartir-copy-btn" id="compartirCopyBtn">Copiar</button>
     </div>
     <div class="compartir-copy-ok" id="compartirCopyOk">✓ Link copiado</div>
@@ -458,7 +464,7 @@
   emailjs.init('yejdBOXVs6y3d8piR');
 
   const WORKER_URL = 'https://tuqr-worker-dev.nestragues.workers.dev/';
-  const BASE_URL    = 'https://tuqr.io/';
+  const BASE_URL    = 'https://tuqrapp.github.io/TuQR-Staging/';
   const DATA_URL    = BASE_URL + 'data.json';
   const STORAGE_KEY = 'tuqr_id';
 
@@ -619,6 +625,7 @@
     document.getElementById('btnMostrarFormNueva').style.display='';
     document.getElementById('newNumero').value=''; document.getElementById('newNumero').classList.remove('valid','invalid');
     document.getElementById('newTipo').value=''; document.getElementById('newBanco').value='';
+    syncCuentaRUT(document.getElementById('newBanco'), document.getElementById('newTipo'));
     document.getElementById('msg-nueva-err').innerHTML='';
     document.getElementById('err-newNumero').classList.remove('show');
     if(usuarioActivo){
@@ -637,6 +644,21 @@
   document.getElementById('btnMostrarFormNueva').addEventListener('click',()=>{
     document.getElementById('formNuevaCuenta').style.display='flex';
     document.getElementById('btnMostrarFormNueva').style.display='none';
+  });
+
+  // ── Cuenta RUT solo para BancoEstado ────────────────────────────────────────
+  function syncCuentaRUT(bancoSel, tipoSel){
+    const esBE=['BancoEstado','Banco Estado'].includes(bancoSel.value);
+    const opt=tipoSel.querySelector('option[value="Cuenta RUT"]');
+    if(!opt) return;
+    opt.style.display=esBE?'':'none';
+    if(!esBE && tipoSel.value==='Cuenta RUT') tipoSel.value='';
+  }
+  document.getElementById('newBanco').addEventListener('change',function(){
+    syncCuentaRUT(this, document.getElementById('newTipo'));
+  });
+  document.getElementById('editCuentaBanco').addEventListener('change',function(){
+    syncCuentaRUT(this, document.getElementById('editCuentaTipo'));
   });
 
   // ── Guardar nueva cuenta ──────────────────────────────────────────────────
@@ -708,6 +730,7 @@
     document.getElementById('editarCuentaSub').textContent=clean(d.banco||'')+' · N°'+clean(d.numeroCuenta||'');
     document.getElementById('editCuentaBanco').value=clean(d.banco||'');
     document.getElementById('editCuentaTipo').value=clean(d.tipoCuenta||'');
+    syncCuentaRUT(document.getElementById('editCuentaBanco'), document.getElementById('editCuentaTipo'));
     document.getElementById('editCuentaNumero').value=clean(d.numeroCuenta||'');
     document.getElementById('editCuentaNumero').classList.remove('valid','invalid');
     document.getElementById('err-editCuentaNumero').classList.remove('show');
@@ -784,7 +807,7 @@
     document.getElementById('modalCompartir').classList.add('open');
     if(!compartirQRHecho){
       compartirQRHecho=true;
-      const WELCOME='https://tuqrapp.github.io/tuqr.github.io/welcome.html';
+      const WELCOME='https://tuqrapp.github.io/TuQR-Staging/welcome.html';
       const container=document.getElementById('compartirQRContainer');
       container.innerHTML='';
       new QRCode(container,{text:WELCOME,width:208,height:208,correctLevel:QRCode.CorrectLevel.M});

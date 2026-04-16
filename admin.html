@@ -371,8 +371,8 @@
     </div>
   </div>
 
-  <!-- Elegir tipo de QR -->
-  <div id="screenTipoQR" class="card" style="display:none">
+  <!-- Elegir tipo de QR — eliminado, se va directo a escanear -->
+  <div id="screenTipoQR" class="card" style="display:none!important;visibility:hidden">
     <h1>¿Cómo es tu QR?</h1>
     <p class="sub">Elige según el QR que tienes o quieres usar.</p>
     <div class="opciones">
@@ -566,7 +566,7 @@
     <div class="compartir-separador">o</div>
     <div class="compartir-seccion-label">Copia y envía el link a tu amigo</div>
     <div class="compartir-link-wrap">
-      <input class="compartir-link-input" id="compartirLinkInput" readonly value="https://tuqr.io/welcome.html"/>
+      <input class="compartir-link-input" id="compartirLinkInput" readonly value="https://tuqrapp.github.io/TuQR-Staging/welcome.html"/>
       <button class="compartir-copy-btn" id="compartirCopyBtn">Copiar</button>
     </div>
     <div class="compartir-copy-ok" id="compartirCopyOk">✓ Link copiado</div>
@@ -658,7 +658,7 @@
   emailjs.init('yejdBOXVs6y3d8piR');
 
   const WORKER_URL    = 'https://tuqr-worker-dev.nestragues.workers.dev/';
-  const BASE_URL      = 'https://tuqr.io/';
+  const BASE_URL      = 'https://tuqrapp.github.io/TuQR-Staging/';
   const DATA_URL      = BASE_URL + 'data.json';
   const STORAGE_KEY   = 'tuqr_id';
   const POLL_INTERVAL = 5000;
@@ -849,9 +849,6 @@
 
   // ── Navegación ────────────────────────────────────────────────────────────
   document.getElementById('btnIrCrear').addEventListener('click',()=>{
-    mostrarPantalla('screenTipoQR');
-  });
-  document.getElementById('btnTieneQR').addEventListener('click',()=>{
     scannedQRId = null;
     document.getElementById('scanOk').style.display = 'none';
     document.getElementById('scanErr').style.display = 'none';
@@ -859,18 +856,9 @@
     mostrarPantalla('screenEscanear');
     iniciarCamara();
   });
-  document.getElementById('btnQRDigital').addEventListener('click',()=>{
-    scannedQRId = 'digital_'+crypto.randomUUID();
-    document.getElementById('consentCheck').checked = false;
-    document.getElementById('err-consent').classList.remove('show');
-    mostrarPantalla('screenCrear');
-  });
-  document.getElementById('backFromTipoQR').addEventListener('click',()=>{
-    mostrarPantalla('screenOpciones');
-  });
   document.getElementById('backFromEscanear').addEventListener('click',()=>{
     detenerCamara();
-    mostrarPantalla('screenTipoQR');
+    mostrarPantalla('screenOpciones');
   });
   document.getElementById('btnIrActivar').addEventListener('click',()=>{ mostrarPantalla('screenActivar'); });
   document.getElementById('backFromActivar').addEventListener('click',()=>{ mostrarPantalla('screenOpciones'); });
@@ -1157,7 +1145,7 @@
       compartirQRHecho=true;
       const container=document.getElementById('compartirQRContainer');
       container.innerHTML='';
-      new QRCode(container,{text:'https://tuqr.io/welcome.html',width:208,height:208,correctLevel:QRCode.CorrectLevel.M});
+      new QRCode(container,{text:'https://tuqrapp.github.io/TuQR-Staging/welcome.html',width:208,height:208,correctLevel:QRCode.CorrectLevel.M});
     }
   }
   function copyTextSimple(t){
