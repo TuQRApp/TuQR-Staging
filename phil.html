@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phil: gestión de propiedades por WhatsApp para corredoras · NML SpA</title>
+<meta name="description" content="Phil es una plataforma de gestión de propiedades para corredoras en Chile. Responde consultas por WhatsApp, agenda visitas y muestra todo en un portal. Un servicio de NML SpA.">
+<style>
+:root{--tinta:#1d2b28;--suave:#51615d;--linea:#dde4e1;--fondo:#f5f7f6;--hoja:#fff;--marca:#00695c;--marca-s:#e3f0ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.ancho{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--marca)}
+a:focus-visible{outline:3px solid var(--marca);outline-offset:3px}
+header{padding:22px 0;font-weight:700;font-size:22px}
+.inicio{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:28px 0 64px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 22px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px}
+.suave{color:var(--suave)}
+.boton{display:inline-block;background:var(--marca);color:#fff;text-decoration:none;font-weight:600;padding:13px 20px;border-radius:8px;margin-top:8px}
+.boton:hover{background:#00544a}
+.chat{margin:0;background:var(--marca-s);border-radius:14px;padding:20px;font-size:15px;line-height:1.45}
+.chat figcaption{color:var(--suave);font-size:13px;margin-bottom:14px}
+.msj{background:#fff;border-radius:10px;padding:10px 13px;margin:0 0 10px;max-width:86%;width:fit-content}
+.msj.phil{background:var(--marca);color:#fff;margin-left:auto}
+.msj:last-child{margin-bottom:0}
+.franja{background:var(--hoja);border-block:1px solid var(--linea);padding:56px 0}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.tres p{color:var(--suave);margin:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:56px 0}
+.dos p:last-child{margin-bottom:0}
+footer{border-top:1px solid var(--linea);padding:24px 0 36px;color:var(--suave);font-size:14px}
+@media(max-width:760px){.inicio,.tres,.dos{grid-template-columns:1fr;gap:30px}.inicio{padding:8px 0 44px}.franja,.dos{padding:40px 0}}
+</style>
+</head>
+<body>
+<div class="ancho">
+  <header>Phil</header>
+  <main class="inicio">
+    <div>
+      <h1>Tu corredora responde por WhatsApp a toda hora</h1>
+      <p class="suave">Phil es una plataforma de gestión de propiedades para corredoras en Chile. Responde a los interesados, agenda las visitas y avisa al corredor a cargo.</p>
+      <a class="boton" href="mailto:nicolas@tuqr.io?subject=Quiero%20conocer%20Phil">Escríbenos para conocerlo</a>
+      <p class="suave" style="margin-top:16px;font-size:15px">Hoy está en etapa de pruebas.</p>
+    </div>
+    <figure class="chat">
+      <figcaption>Conversación de ejemplo</figcaption>
+      <p class="msj">Hola, busco un depto en arriendo en Ñuñoa</p>
+      <p class="msj phil">Hola, soy el asistente de la corredora. ¿Cuántos dormitorios necesitas y hasta qué monto?</p>
+      <p class="msj">2 dormitorios, hasta 800 mil</p>
+      <p class="msj phil">Tengo opciones en ese rango. Te mando las fichas y, si una te gusta, agendamos la visita.</p>
+    </figure>
+  </main>
+</div>
+<section class="franja"><div class="ancho">
+  <h2>Qué hace</h2>
+  <div class="tres">
+    <div><h3>Atiende consultas</h3><p>Pregunta qué busca el interesado y le manda las fichas de las propiedades disponibles.</p></div>
+    <div><h3>Agenda visitas</h3><p>Ofrece los horarios del corredor, manda la invitación por correo y recuerda la visita.</p></div>
+    <div><h3>Pasa a una persona</h3><p>Si hay que negociar un precio o ver un tema legal, avisa al corredor para que siga la conversación.</p></div>
+  </div>
+</div></section>
+<div class="ancho">
+  <section class="dos">
+    <div><h2>Un portal para la corredora</h2><p class="suave">Muestra las propiedades, su estado, el corredor a cargo y las visitas en un calendario.</p></div>
+    <div><h2>Con el número de tu corredora</h2><p class="suave">Los clientes escriben al WhatsApp Business de la corredora. Phil se conecta a ese número por la plataforma oficial de WhatsApp, con autorización de la corredora.</p></div>
+  </section>
+  <section lang="en" style="padding-bottom:48px"><h2>In English</h2><p class="suave">Phil is a property management platform for real estate brokerages in Chile, currently in testing. It answers property inquiries on WhatsApp, schedules visits, sends reminders and hands chats over to human brokers. Phil is a service of NML SpA.</p></section>
+  <footer>Phil es un servicio de NML SpA · RUT 77.860.293-8 · Chile · <a href="mailto:nicolas@tuqr.io">nicolas@tuqr.io</a><br>NML SpA también ofrece <a href="https://tuqr.io/">TuQR</a> y <a href="https://tuqr.io/lou.html">Lou</a></footer>
+</div>
+</body>
+</html>
